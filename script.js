@@ -15,10 +15,28 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+const API_KEY ="// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-// 2. API-FOOTBALL CONFIGURATION (Simbuza API-KEY yawe hano hasi)
-const API_KEY = "SHYIRAMO_API_KEY_YAWE_HANO";
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAjs_2g0dE7JNsoEcbaNVpozbNehrVklZg",
+  authDomain: "sportshub-rw.firebaseapp.com",
+  databaseURL: "https://sportshub-rw-default-rtdb.firebaseio.com",
+  projectId: "sportshub-rw",
+  storageBucket: "sportshub-rw.firebasestorage.app",
+  messagingSenderId: "104387736892",
+  appId: "1:104387736892:web:c0f614b15af5df4c03da39",
+  measurementId: "G-7QEH5CLYN7"
+};
 
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 // KURURA IMIKINO IRIMO KUBA (LIVE MATCHES) KURI API-FOOTBALL
 async function fetchLiveMatches() {
     if (API_KEY === "SHYIRAMO_API_KEY_YAWE_HANO") return;
@@ -30,7 +48,6 @@ async function fetchLiveMatches() {
         const data = await res.json();
         if (data.response && data.response.length > 0) {
             const ticker = document.querySelector('.live-ticker');
-            // Tugumishaho umukino w'u Rwanda (APR vs Rayon) hejuru, tukongeraho iy'i Burayi
             const rwandaMatch = ticker.firstElementChild.outerHTML;
             ticker.innerHTML = rwandaMatch;
 
@@ -54,7 +71,8 @@ async function fetchLiveMatches() {
     } catch (err) {
         console.log("API Error:", err);
     }
-}fetchLiveMatches();
+}
+fetchLiveMatches();
 
 // 3. FIREBASE REALTIME SYNC (ADMIN, CHAT & PREDICTIONS)
 onValue(ref(db, 'liveMatch'), (snapshot) => {
@@ -70,9 +88,7 @@ onValue(ref(db, 'liveMatch'), (snapshot) => {
             document.getElementById('stream-box').innerHTML = `<iframe src="${data.streamUrl}" allowfullscreen></iframe>`;
         }
     }
-});
-
-onValue(ref(db, 'fanChat'), (snapshot) => {
+});onValue(ref(db, 'fanChat'), (snapshot) => {
     const box = document.getElementById('chat-messages');
     if (!box) return;
     box.innerHTML = '';
@@ -93,6 +109,7 @@ onValue(ref(db, 'predictions'), (snapshot) => {
         table.innerHTML += `<tr><td>${rank++}</td><td>${p.user} (${p.g1}-${p.g2})</td><td><strong style="color:#00e676;">+10 pts</strong></td></tr>`;
     });
 });
+
 // 4. INTERACTIVE UI FUNCTIONS
 window.selectMatch = function(t1, t2, score, xg, status, stadium, prob, tip, el) {
     document.getElementById('team1-name').innerText = t1;
@@ -131,14 +148,14 @@ window.changeLang = function(lang) {
     document.getElementById('nav-2').innerText = titles[lang].nav2;
     document.getElementById('nav-3').innerText = titles[lang].nav3;
     document.getElementById('nav-4').innerText = titles[lang].nav4;
-};
-
-window.openTab = function(tabId, btn) {
+};window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
-};window.sendChat = function() {
+};
+
+window.sendChat = function() {
     const input = document.getElementById('chat-text');
     if (input.value.trim() !== '') {
         push(ref(db, 'fanChat'), { user: 'Umufana', text: input.value.trim() });
