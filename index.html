@@ -1,97 +1,150 @@
-function selectMatch(t1, t2, score, xg, status, stadium, prob, tip, el) {
-    document.getElementById('team1-name').innerText = t1;
-    document.getElementById('team2-name').innerText = t2;
-    document.getElementById('match-score').innerText = score;
-    document.getElementById('match-xg').innerText = 'xG: ' + xg;
-    document.getElementById('match-status').innerText = status;
-    document.getElementById('match-stadium').innerText = stadium;
-    document.getElementById('ai-team').innerText = t1;
-    document.getElementById('ai-prob').innerText = prob;
-    document.getElementById('ai-tip').innerText = tip;
-    document.querySelectorAll('.match-pill').forEach(p => p.classList.remove('active-match'));
-    el.classList.add('active-match');
-}
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportsHub.rw | Live Match Center, xG Analytics & Stream</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Sports<span>Hub.rw</span></div>
+        <nav>
+            <a href="#" class="active" id="nav-1">Live Center</a>
+            <a href="#predict-section" id="nav-2">Predict & Win</a>
+            <a href="#news-section" id="nav-3">Amakuru & Transfers</a>
+            <a href="#standings" id="nav-4">Shampiyona</a>
+        </nav>
+        <div class="header-controls">
+            <select class="lang-select" onchange="changeLang(this.value)">
+                <option value="rw">RW | Kinyarwanda</option>
+                <option value="en">EN | English</option>
+                <option value="fr">FR | Français</option>
+            </select>
+            <button class="data-toggle" onclick="toggleLowData()">⚡ Low Data: <strong id="low-data-status" style="color:var(--primary);">OFF</strong></button>
+            <button class="btn-vip" id="vip-btn" onclick="openModal('vip-modal')">⭐ VIP PASS (MoMo)</button>
+            <button class="btn-admin" onclick="openAdmin()">⚙️ Admin</button>
+        </div>
+    </header>
 
-function switchServer(label, quality, btn) {
-    document.getElementById('stream-quality').innerText = quality;
-    document.getElementById('stream-title').innerText = 'Uri kureba: ' + label;
-    document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
+    <div class="live-ticker">
+        <div class="match-pill active-match" onclick="selectMatch('APR FC', 'Rayon Sports', '2 - 1', '1.84 - 1.22', 'LIVE 67\'', 'Kigali Pelé Stadium', '61% Win Probability', 'Over 2.5 Goals (1.85)', this)">
+            <div class="live-dot">● LIVE 67' • RWANDA PREMIER LEAGUE</div>
+            <div><strong id="ticker-apr">APR FC 2 - 1 Rayon Sports</strong></div>
+        </div>
+        <div class="match-pill" onclick="selectMatch('Arsenal', 'Man City', '1 - 1', '1.45 - 1.50', 'LIVE 42\'', 'Emirates Stadium', '44% Win Probability', 'BTTS - Yes (1.65)', this)">
+            <div class="live-dot">● LIVE 42' • PREMIER LEAGUE</div>
+            <div><strong>Arsenal 1 - 1 Man City</strong></div>
+        </div>
+        <div class="match-pill" onclick="selectMatch('Real Madrid', 'Barcelona', '3 - 2', '2.60 - 1.95', 'LIVE 81\'', 'Santiago Bernabéu', '78% Win Probability', 'Real Madrid Win (1.40)', this)">
+            <div class="live-dot">● LIVE 81' • LA LIGA</div>
+            <div><strong>Real Madrid 3 - 2 Barcelona</strong></div>
+        </div>
+        <div class="match-pill" onclick="selectMatch('Bayern Munich', 'PSG', '0 - 0', '0.00 - 0.00', '21:00', 'Allianz Arena', '52% Win Probability', 'Over 2.5 Goals (1.72)', this)">
+            <div style="color:var(--text-muted); font-size:10px;">21:00 • CHAMPIONS LEAGUE</div>
+            <div>Bayern Munich vs PSG</div>
+        </div>
+    </div>
 
-function toggleLowData() {
-    document.body.classList.toggle('low-data');
-    const isLow = document.body.classList.contains('low-data');
-    document.getElementById('low-data-status').innerText = isLow ? 'ON' : 'OFF';
-}
+    <div class="container">
+        <!-- LEFT COLUMN: LIVE MATCH CENTER -->
+        <div>
+            <div class="card">
+                <div class="scoreboard">
+                    <div><div style="font-size:28px;">🛡️</div><h3 id="team1-name">APR FC</h3></div>
+                    <div>
+                        <span class="match-time" id="match-status">LIVE 67'</span>
+                        <div class="score" id="match-score">2 - 1</div>
+                        <div class="xg-badge" id="match-xg">xG: 1.84 - 1.22</div>
+                        <div style="font-size:11px; color:var(--text-muted);" id="match-stadium">Kigali Pelé Stadium</div>
+                    </div>
+                    <div><div style="font-size:28px;">🔵</div><h3 id="team2-name">Rayon Sports</h3></div>
+                </div>
 
-function changeLang(lang) {
-    const titles = {
-        rw: { nav1: 'Live Center', nav2: 'Predict & Win', nav3: 'Amakuru & Transfers', nav4: 'Shampiyona' },
-        en: { nav1: 'Live Center', nav2: 'Predict & Win', nav3: 'News & Transfers', nav4: 'Standings' },
-        fr: { nav1: 'Direct', nav2: 'Pronostics', nav3: 'Actualités & Transferts', nav4: 'Classement' }
-    };
-    document.getElementById('nav-1').innerText = titles[lang].nav1;
-    document.getElementById('nav-2').innerText = titles[lang].nav2;
-    document.getElementById('nav-3').innerText = titles[lang].nav3;
-    document.getElementById('nav-4').innerText = titles[lang].nav4;
-}
+                <div class="media-grid">
+                    <div>
+                        <div class="video-screen" id="stream-box">
+                            <span class="quality-tag" id="stream-quality">● LIVE - HD 1080p (Adaptive)</span>
+                            <div style="font-size:36px; margin-bottom:6px;" class="hide-low-data">▶️</div>
+                            <p style="font-weight:bold; font-size:14px;" id="stream-title">Uri kureba: Server 1 (HD Adaptive)</p>
+                            <p style="font-size:11px; color:var(--text-muted);" class="hide-low-data">Kanda kuri Admin ushyiremo Link ya Live Stream</p>
+                        </div>
+                        <div class="server-bar">
+                            <button class="server-btn active" onclick="switchServer('Server 1 (HD)', '● LIVE - HD 1080p (Adaptive)', this)">📺 Server 1 (HD)</button>
+                            <button class="server-btn" onclick="switchServer('Server 2 (SD/Low Data)', '● LIVE - SD 480p (Low Data)', this)">📺 Server 2 (SD)</button>
+                            <button class="server-btn" onclick="switchServer('Radio Commentary (B&B FM)', '📻 AUDIO ONLY - 32kbps', this)">📻 Audio (Radiyo)</button>
+                        </div>
+                    </div>
 
-function openTab(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-}
+                    <div>
+                        <div class="pitch-box">
+                            <div class="pitch-mid"></div>
+                            <div class="pitch-circle"></div>
+                            <div class="dot home" style="top:30%; left:25%;"></div>
+                            <div class="dot home" style="top:65%; left:35%;"></div>
+                            <div class="dot home" style="top:48%; left:72%;"></div>
+                            <div class="dot away" style="top:25%; left:68%;"></div>
+                            <div class="dot away" style="top:70%; left:75%;"></div>
+                        </div>
+                        <div class="pitch-banner">⚡ Dangerous Attack: APR FC (65' Ruboneka J. Bosco ⚽ Goal)</div>
+                    </div>
+                </div>
 
-function sendChat() {
-    const input = document.getElementById('chat-text');
-    if(input.value.trim() !== '') {
-        const box = document.getElementById('chat-messages');
-        box.innerHTML += '<p><strong style="color:#ffab00;">Umufana:</strong> ' + input.value + '</p>';
-        input.value = '';
-        box.scrollTop = box.scrollHeight;
-    }
-}
+                <!-- ANALYTICS, LINEUPS & INJURIES TABS -->
+                <div class="tabs">
+                    <button class="tab active" onclick="openTab('tab-stats', this)">Imibare & xG (Stats)</button>
+                    <button class="tab" onclick="openTab('tab-lineups', this)">Abakinnyi & Injuries</button>
+                    <button class="tab" onclick="openTab('tab-h2h', this)">Amateka (H2H)</button>
+                    <button class="tab" onclick="openTab('tab-highlights', this)">Video Highlights</button>
+                </div>
 
-function submitPrediction() {
-    const user = document.getElementById('pred-user').value.trim();
-    if(!user) return alert('Andika izina ryawe cyangwa nimero!');
-    const row = document.getElementById('leaderboard-table').insertRow(1);
-    row.innerHTML = `<td>⭐</td><td>${user}</td><td><strong>+10 pts</strong></td>`;
-    alert('Igitego wateganyije cyabitswe mu irushanwa!');
-    document.getElementById('pred-user').value = '';
-}
+                <div id="tab-stats" class="tab-content active">
+                    <div class="stat-row"><div class="stat-labels"><span>56%</span><span>Possession</span><span>44%</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:56%;"></div><div class="stat-fill-away" style="width:44%;"></div></div></div>
+                    <div class="stat-row"><div class="stat-labels"><span>1.84</span><span>Expected Goals (xG)</span><span>1.22</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:60%;"></div><div class="stat-fill-away" style="width:40%;"></div></div></div>
+                    <div class="stat-row"><div class="stat-labels"><span>12</span><span>Total Shots</span><span>9</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:57%;"></div><div class="stat-fill-away" style="width:43%;"></div></div></div>
+                </div>
 
-function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+                <div id="tab-lineups" class="tab-content">
+                    <div class="lineup-grid">
+                        <div>
+                            <h4 style="color:var(--primary); margin-bottom:6px;">APR FC (4-3-3)</h4>
+                            <div class="player-item"><span>1. Pavelh Ndzila (GK)</span><span>7.4</span></div>
+                            <div class="player-item"><span>8. Ruboneka J. Bosco ⚽</span><span>8.9</span></div>
+                            <div class="player-item" style="color:var(--danger);"><span>🏥 Yunusu Nshimiyimana (Injury)</span><span>Out</span></div>
+                        </div>
+                        <div>
+                            <h4 style="color:var(--info); margin-bottom:6px;">Rayon Sports (4-2-3-1)</h4>
+                            <div class="player-item"><span>1. Khadime Ndiaye (GK)</span><span>7.1</span></div>
+                            <div class="player-item"><span>11. Muhire Kevin ⚽</span><span>8.4</span></div>
+                            <div class="player-item" style="color:var(--accent);"><span>🟨 Rwatubyaye Abdul (Suspended)</span><span>Out</span></div>
+                        </div>
+                    </div>
+                </div>
 
-function activateVIP() {
-    document.getElementById('vip-btn').innerText = '✅ VIP ACTIVE';
-    closeModal('vip-modal');
-    alert('Konti ya VIP yafunguwe! Ubu urareba muri Full HD 1080p nta matangazo.');
-}
+                <div id="tab-h2h" class="tab-content">
+                    <div class="player-item"><span>APR FC 1 - 0 Rayon Sports</span><span>Rwanda PL</span></div>
+                    <div class="player-item"><span>Rayon Sports 2 - 2 APR FC</span><span>Rwanda PL</span></div>
+                </div>
 
-function openAdmin() {
-    if(prompt('Andika umubare w\'ibanga wa Admin (admin2026):') === 'admin2026') openModal('admin-modal');
-}
+                <div id="tab-highlights" class="tab-content">
+                    <div class="player-item"><span>🎬 18' Igitego cya mbere - Mugisha Gilbert (APR FC)</span><span style="color:var(--primary);">Reba Clip ▶</span></div>
+                    <div class="player-item"><span>🎬 41' Igitego cyo kwishyura - Muhire Kevin (Rayon)</span><span style="color:var(--primary);">Reba Clip ▶</span></div>
+                </div>
 
-function updateMatchAdmin() {
-    const s = document.getElementById('admin-score').value;
-    const xg = document.getElementById('admin-xg').value;
-    document.getElementById('match-score').innerText = s;
-    document.getElementById('match-xg').innerText = 'xG: ' + xg;
-    document.getElementById('ticker-apr').innerText = 'APR FC ' + s + ' Rayon Sports';
-    const url = document.getElementById('admin-stream-url').value.trim();
-    if(url) document.getElementById('stream-box').innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
-    closeModal('admin-modal');
-}
+                <!-- VERIFIED DATA SOURCES -->
+                <div class="sources-bar">
+                    <span>✅ Verified Data Sources:</span>
+                    <span class="source-badge">SofaScore</span>
+                    <span class="source-badge">LiveScore</span>
+                    <span class="source-badge">FIFA</span>
+                    <span class="source-badge">ESPN</span>
+                    <span class="source-badge">BBC Sport</span>
+                    <span class="source-badge">Canal+</span>
+                    <span class="source-badge">StarTimes</span>
+                </div>
+            </div>
 
-function postNewsAdmin() {
-    const t = document.getElementById('admin-news-title').value;
-    const b = document.getElementById('admin-news-body').value;
-    if(t && b) {
-        document.getElementById('news-list').innerHTML = `<div style="padding:10px;background:#070b14;border-left:3px solid #00e676;margin-bottom:8px;border-radius:6px;"><strong style="font-size:13px;">${t}</strong><p style="font-size:12px;color:#94a3b8;">${b}</p></div>` + document.getElementById('news-list').innerHTML;
-        closeModal('admin-modal');
-    }
-}
+            <!-- NEWS & TRANSFER CENTER -->
+            <div class="card" id="news-section">
+                <div class="card-title"><span>📰 Amakuru & Transfer Center</span><span style="font-size:11px; color:var(--accent);">BBC • ESPN • Kigali</span></div>
+                <div id="news-list">
