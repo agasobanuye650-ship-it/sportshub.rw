@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SportsHub.rw - Auto Live Scores & Stream</title>
+  <title>SportsHub.rw - Live Scores & Amarushanwa Yose</title>
+  <!-- HLS.js yo gukina imirongo ya Live TV (.m3u8) nta kibazo -->
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #0b1120; color: #f8fafc; }
@@ -46,7 +48,7 @@
     /* Matches Grid */
     .matches-selector {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px; padding: 15px 25px;
+      gap: 12px; padding: 15px 25px; max-height: 310px; overflow-y: auto;
     }
     .match-card {
       background: #131c31; border: 1px solid #1e293b; padding: 12px 15px;
@@ -141,25 +143,27 @@
     </div>
   </nav>
 
-  <!-- 1. URUTONDE RW'AMARUSHANWA -->
+  <!-- 1. URUTONDE RW'AMARUSHANWA YOSE 7 -->
   <div class="leagues-bar" id="leaguesBar">
-    <button class="league-btn active" onclick="selectLeague('uefa.champions', this)">[UCL] UEFA Champions League</button>
+    <button class="league-btn active" onclick="selectLeague('rpl', this)">[RW] Rwanda Premier League</button>
+    <button class="league-btn" onclick="selectLeague('uefa.champions', this)">[UCL] UEFA Champions League</button>
     <button class="league-btn" onclick="selectLeague('eng.1', this)">[ENG] Premier League</button>
     <button class="league-btn" onclick="selectLeague('esp.1', this)">[ESP] La Liga</button>
     <button class="league-btn" onclick="selectLeague('ita.1', this)">[ITA] Serie A</button>
-    <button class="league-btn" onclick="selectLeague('rpl', this)">[RW] Rwanda Premier League</button>
+    <button class="league-btn" onclick="selectLeague('ger.1', this)">[GER] Bundesliga</button>
+    <button class="league-btn" onclick="selectLeague('fra.1', this)">[FRA] Ligue 1</button>
   </div>
 
   <!-- 2. YUNGURURA LIVE CYANGWA UPCOMING -->
   <div class="filter-bar">
     <span style="font-size:12px; color:#94a3b8;">Erekana:</span>
-    <button class="filter-btn active-filter" onclick="setFilter('ALL', this)">Yose (All)</button>
+    <button class="filter-btn active-filter" onclick="setFilter('ALL', this)">Yose (Iminsi 15)</button>
     <button class="filter-btn" onclick="setFilter('LIVE', this)">LIVE Ubu</button>
     <button class="filter-btn" onclick="setFilter('UPCOMING', this)">UPCOMING (Iza)</button>
     <button class="filter-btn" onclick="setFilter('FT', this)">Yarangiye (FT)</button>
   </div>
 
-  <!-- 3. IMIKINO YOSE IVUYE KURI LIVE SCORE API -->
+  <!-- 3. IMIKINO YOSE YO MU IRUSHANWA WAHISEMO -->
   <div class="matches-selector" id="matchesList">
     <p style="color:#94a3b8; font-size:13px;">Turimo gukurura amakuru y'imikino ako kanya...</p>
   </div>
@@ -172,15 +176,3 @@
       <div class="scoreboard">
         <div>
           <div class="team-badge" id="homeLogoBox">HOME</div>
-          <strong id="homeName">Home Team</strong>
-        </div>
-        <div>
-          <div class="score-display" id="matchScore">0 - 0</div>
-          <span class="live-pill" id="matchBadge">LIVE</span>
-        </div>
-        <div>
-          <div class="team-badge away" id="awayLogoBox">AWAY</div>
-          <strong id="awayName">Away Team</strong>
-        </div>
-      </div>
-
