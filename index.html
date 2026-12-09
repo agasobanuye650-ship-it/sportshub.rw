@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SportsHub.rw | Live Match Center, Stats & Amakuru</title>
+    <title>SportsHub.rw | Live Match Center, Stats, Transfers & Amakuru</title>
     <style>
         :root {
             --bg-dark: #0b0f19;
@@ -26,7 +26,7 @@
         nav a { color: var(--text-muted); text-decoration: none; margin: 0 12px; font-weight: 600; font-size: 14px; transition: 0.3s; }
         nav a:hover, nav a.active { color: var(--primary); }
         .btn-vip { background: linear-gradient(45deg, #ff8f00, #ffca28); color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn-admin { background: var(--bg-hover); color: white; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-left: 8px; }
+        .btn-admin { background: var(--bg-hover); color: white; border: 1px solid var(--primary); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-left: 8px; font-weight: bold; }
 
         /* TICKER */
         .live-ticker { background: #080b12; padding: 12px 5%; display: flex; gap: 15px; overflow-x: auto; border-bottom: 1px solid var(--border); }
@@ -47,7 +47,8 @@
         .server-bar { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
         .server-btn { background: var(--bg-hover); color: white; border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
         .server-btn.active { background: var(--primary); color: #000; }
-        .video-screen { background: #000; height: 280px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #334155; text-align: center; padding: 20px; }
+        .video-screen { background: #000; height: 280px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #334155; text-align: center; padding: 20px; overflow: hidden; }
+        .video-screen iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
 
         /* 2D PITCH */
         .pitch-container { background: #1b5e20; border: 2px solid #fff; height: 180px; border-radius: 8px; position: relative; margin-top: 10px; display: flex; justify-content: center; align-items: center; }
@@ -62,13 +63,19 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* STATS & LINEUPS */
+        /* STATS, LINEUPS & COMPARISON */
         .stat-row { margin-bottom: 12px; }
         .stat-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
         .stat-bar { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
         .stat-fill { background: var(--primary); height: 100%; }
         .lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px; }
-        .player-item { padding: 6px; background: var(--bg-dark); margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; }
+        .player-item { padding: 8px; background: var(--bg-dark); margin-bottom: 6px; border-radius: 6px; display: flex; justify-content: space-between; }
+
+        /* NEWS & TRANSFERS */
+        .news-item { padding: 12px; background: var(--bg-dark); border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
+        .news-tag { font-size: 11px; color: var(--accent); font-weight: bold; text-transform: uppercase; }
+        .news-item h4 { font-size: 15px; margin: 4px 0; }
+        .news-item p { font-size: 13px; color: var(--text-muted); }
 
         /* SIDEBAR */
         .poll-option { background: var(--bg-hover); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; cursor: pointer; font-size: 13px; border: 1px solid transparent; }
@@ -81,6 +88,14 @@
         .chat-input input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: white; }
         .chat-input button { background: var(--primary); border: none; padding: 0 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
+        /* ADMIN MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 550px; padding: 25px; max-height: 90vh; overflow-y: auto; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; margin-bottom: 5px; color: var(--text-muted); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: white; font-size: 13px; }
+        .btn-save { background: var(--primary); color: #000; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; }
+
         @media (max-width: 900px) { .container { grid-template-columns: 1fr; } nav { display: none; } }
     </style>
 </head>
@@ -90,13 +105,13 @@
         <div class="logo">Sports<span>Hub.rw</span></div>
         <nav>
             <a href="#" class="active">Live Center</a>
+            <a href="#news-section">Amakuru & Transfers</a>
+            <a href="#stats">Stats & Comparison</a>
             <a href="#standings">Shampiyona</a>
-            <a href="#stats">Stats & H2H</a>
-            <a href="#chat">Fan Zone</a>
         </nav>
         <div>
             <button class="btn-vip" onclick="alert('VIP Day Pass: Ishyura 500 RWF kuri MTN MoMo (*182*8*1*XXXXXX#) urebe imipira yose muri HD nta matangazo!')">⭐ VIP Pass (MoMo)</button>
-            <button class="btn-admin" onclick="alert('Admin Panel iri gutegurwa mu cyiciro cya 3!')">Admin</button>
+            <button class="btn-admin" onclick="openAdmin()">⚙️ Admin</button>
         </div>
     </header>
 
@@ -104,7 +119,7 @@
     <div class="live-ticker">
         <div class="match-pill active-match" onclick="selectMatch('APR FC', 'Rayon Sports', '2 - 1', 'LIVE 67\'', 'Kigali Pelé Stadium', this)">
             <div class="live-dot">● LIVE 67' - Rwanda Premier League</div>
-            <div><strong>APR FC 2 - 1 Rayon Sports</strong></div>
+            <div><strong id="ticker-apr">APR FC 2 - 1 Rayon Sports</strong></div>
         </div>
         <div class="match-pill" onclick="selectMatch('Arsenal', 'Man City', '1 - 1', 'LIVE 42\'', 'Emirates Stadium', this)">
             <div class="live-dot">● LIVE 42' - Premier League</div>
@@ -119,33 +134,7 @@
     <div class="container">
         <!-- LEFT COLUMN -->
         <div>
+            <!-- MATCH CENTER -->
             <div class="card">
                 <div class="scoreboard">
                     <div>
-                        <div style="font-size: 32px;">🛡️</div>
-                        <h3 id="team1-name">APR FC</h3>
-                    </div>
-                    <div>
-                        <span class="match-time" id="match-status">LIVE 67'</span>
-                        <div class="score" id="match-score">2 - 1</div>
-                        <div style="font-size: 12px; color: var(--text-muted);" id="match-stadium">Kigali Pelé Stadium</div>
-                    </div>
-                    <div>
-                        <div style="font-size: 32px;">🔵</div>
-                        <h3 id="team2-name">Rayon Sports</h3>
-                    </div>
-                </div>
-
-                <!-- SERVER SWITCHER -->
-                <div class="server-bar">
-                    <button class="server-btn active" onclick="switchServer('Server 1 (HD Video)', this)">📺 Server 1 (HD)</button>
-                    <button class="server-btn" onclick="switchServer('Server 2 (SD - Data nke)', this)">📺 Server 2 (SD)</button>
-                    <button class="server-btn" onclick="switchServer('📻 Audio Commentary (B&B FM / Radio 10)', this)">📻 Audio Only (Radiyo)</button>
-                </div>
-
-                <div class="video-screen" id="stream-box">
-                    <div style="font-size: 45px; margin-bottom: 10px;">▶️</div>
-                    <p style="font-weight: bold; font-size: 16px;" id="stream-title">Uri kureba: Server 1 (HD Video)</p>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Kanda kuri Server 2 cyangwa Audio niba internet iri kugenda gahoro</p>
-                </div>
-
