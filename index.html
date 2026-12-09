@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SportsHub.rw - Live Center & Amarushanwa</title>
+  <title>SportsHub.rw - Auto Live Scores & Stream</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #0b1120; color: #f8fafc; }
@@ -15,6 +15,7 @@
     }
     .logo { font-size: 24px; font-weight: bold; color: #22c55e; text-decoration: none; }
     .logo span { color: #fff; }
+    .sync-status { font-size: 11px; color: #22c55e; background: #131c31; padding: 4px 10px; border-radius: 12px; border: 1px solid #22c55e; }
     .nav-actions { display: flex; gap: 10px; align-items: center; }
     .btn-vip { background: #facc15; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .btn-admin { background: #22c55e; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
@@ -32,9 +33,9 @@
       background: #22c55e; color: #000; border-color: #22c55e;
     }
 
-    /* Filter Bar (All / LIVE / UPCOMING) */
+    /* Filter Bar */
     .filter-bar {
-      display: flex; gap: 8px; padding: 12px 25px 0; align-items: center;
+      display: flex; gap: 8px; padding: 12px 25px 0; align-items: center; flex-wrap: wrap;
     }
     .filter-btn {
       background: transparent; color: #94a3b8; border: 1px solid #334155;
@@ -56,6 +57,7 @@
     .match-status { font-size: 11px; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
     .tag-live { background: #ea580c; color: #fff; padding: 2px 7px; border-radius: 4px; }
     .tag-upcoming { background: #1e293b; color: #38bdf8; padding: 2px 7px; border-radius: 4px; border: 1px solid #38bdf8; }
+    .tag-ft { background: #334155; color: #cbd5e1; padding: 2px 7px; border-radius: 4px; }
     .match-teams { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 6px; }
 
     /* Main Layout */
@@ -71,8 +73,9 @@
     }
     .team-badge {
       width: 55px; height: 55px; border: 2px solid #facc15; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 8px; background: #0f172a;
+      display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 8px; background: #0f172a; overflow: hidden;
     }
+    .team-badge img { width: 40px; height: 40px; object-fit: contain; }
     .team-badge.away { border-color: #38bdf8; }
     .score-display { font-size: 32px; font-weight: bold; letter-spacing: 2px; }
     .live-pill { background: #ea580c; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 5px; }
@@ -128,7 +131,10 @@
 
   <!-- Navbar -->
   <nav class="navbar">
-    <a href="#" class="logo">SportsHub<span>.rw</span></a>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <a href="#" class="logo">SportsHub<span>.rw</span></a>
+      <span class="sync-status" id="syncBadge">Auto-Sync: LIVE (30s)</span>
+    </div>
     <div class="nav-actions">
       <button class="btn-vip" onclick="openModal()">VIP PASS (MoMo)</button>
       <button class="btn-admin" onclick="adminPrompt()">Admin</button>
@@ -137,10 +143,11 @@
 
   <!-- 1. URUTONDE RW'AMARUSHANWA -->
   <div class="leagues-bar" id="leaguesBar">
-    <button class="league-btn active" onclick="selectLeague('rpl', this)">[RW] Rwanda Premier League</button>
-    <button class="league-btn" onclick="selectLeague('ucl', this)">[UCL] UEFA Champions League</button>
-    <button class="league-btn" onclick="selectLeague('epl', this)">[ENG] Premier League</button>
-    <button class="league-btn" onclick="selectLeague('laliga', this)">[ESP] La Liga</button>
+    <button class="league-btn active" onclick="selectLeague('uefa.champions', this)">[UCL] UEFA Champions League</button>
+    <button class="league-btn" onclick="selectLeague('eng.1', this)">[ENG] Premier League</button>
+    <button class="league-btn" onclick="selectLeague('esp.1', this)">[ESP] La Liga</button>
+    <button class="league-btn" onclick="selectLeague('ita.1', this)">[ITA] Serie A</button>
+    <button class="league-btn" onclick="selectLeague('rpl', this)">[RW] Rwanda Premier League</button>
   </div>
 
   <!-- 2. YUNGURURA LIVE CYANGWA UPCOMING -->
@@ -149,10 +156,13 @@
     <button class="filter-btn active-filter" onclick="setFilter('ALL', this)">Yose (All)</button>
     <button class="filter-btn" onclick="setFilter('LIVE', this)">LIVE Ubu</button>
     <button class="filter-btn" onclick="setFilter('UPCOMING', this)">UPCOMING (Iza)</button>
+    <button class="filter-btn" onclick="setFilter('FT', this)">Yarangiye (FT)</button>
   </div>
 
-  <!-- 3. IMIKINO YOSE YO MU IRUSHANWA WAHISEMO -->
-  <div class="matches-selector" id="matchesList"></div>
+  <!-- 3. IMIKINO YOSE IVUYE KURI LIVE SCORE API -->
+  <div class="matches-selector" id="matchesList">
+    <p style="color:#94a3b8; font-size:13px;">Turimo gukurura amakuru y'imikino ako kanya...</p>
+  </div>
 
   <!-- 4. SCOREBOARD & LIVE STREAM PLAYER -->
   <div class="main-grid">
@@ -161,31 +171,16 @@
       
       <div class="scoreboard">
         <div>
-          <div class="team-badge" id="homeShort">MAR</div>
-          <strong id="homeName">Marines FC</strong>
+          <div class="team-badge" id="homeLogoBox">HOME</div>
+          <strong id="homeName">Home Team</strong>
         </div>
         <div>
           <div class="score-display" id="matchScore">0 - 0</div>
-          <span class="live-pill" id="matchBadge">LIVE 43'</span>
+          <span class="live-pill" id="matchBadge">LIVE</span>
         </div>
         <div>
-          <div class="team-badge away" id="awayShort">MER</div>
-          <strong id="awayName">Al Merrikh SC</strong>
+          <div class="team-badge away" id="awayLogoBox">AWAY</div>
+          <strong id="awayName">Away Team</strong>
         </div>
       </div>
 
-      <div class="media-pitch-grid">
-        <div>
-          <div class="video-wrapper" id="playerContainer">
-            <video id="html5Player" controls autoplay muted playsinline src="https://googleapis.com"></video>
-            <iframe id="iframePlayer" style="display:none;" allowfullscreen></iframe>
-          </div>
-          <div class="server-buttons">
-            <button class="active-srv" id="btnSrv1" onclick="setStream(1)">Server 1 (HD Direct)</button>
-            <button id="btnSrv2" onclick="setStream(2)">Server 2 (Embed/YT)</button>
-            <button id="btnSrv3" onclick="setStream(3)">Radio Commentary</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="pitch">
