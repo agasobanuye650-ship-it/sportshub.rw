@@ -1,18 +1,204 @@
-<div class="stream-container">
-  <div class="video-wrapper" style="position:relative; padding-bottom:56.25%; height:0; background:#000;">
-    <iframe id="livePlayer" src="https://youtube.com" 
-            style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" 
-            allowfullscreen></iframe>
-  </div>
-  <div class="server-buttons" style="margin-top:10px; display:flex; gap:10px;">
-    <button onclick="changeServer('https://youtube.com')">Server 1 (HD)</button>
-    <button onclick="changeServer('https://youtube.com')">Server 2 (SD)</button>
-    <button onclick="changeServer('https://youtube.com')">Radio Commentary</button>
-  </div>
-</div>
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SportsHub.rw - Live Sports, Predictions & News</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0b1120; color: #f8fafc; }
 
-<script>
-  function changeServer(streamUrl) {
-    document.getElementById('livePlayer').src = streamUrl;
-  }
-</script>
+    /* Navbar */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 25px; background-color: #0f172a; border-bottom: 1px solid #1e293b; flex-wrap: wrap; gap: 10px;
+    }
+    .logo { font-size: 24px; font-weight: bold; color: #22c55e; text-decoration: none; }
+    .logo span { color: #fff; }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: #22c55e; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-vip { background: #facc15; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn-admin { background: #22c55e; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+    /* Live Ticker Cards */
+    .ticker-container {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 15px 25px;
+    }
+    .ticker-card {
+      background: #131c31; border: 1px solid #1e293b; padding: 12px; border-radius: 8px; font-size: 13px;
+    }
+    .ticker-card.active { border-color: #22c55e; }
+    .live-badge { color: #f97316; font-weight: bold; font-size: 11px; margin-bottom: 4px; display: block; }
+    .upcoming-badge { color: #94a3b8; font-size: 11px; margin-bottom: 4px; display: block; }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 10px 25px 40px;
+    }
+
+    /* Scoreboard & Pitch Section */
+    .match-box { background: #131c31; border: 1px solid #1e293b; border-radius: 10px; padding: 20px; }
+    .scoreboard {
+      display: flex; justify-content: space-around; align-items: center; text-align: center;
+      padding-bottom: 20px; border-bottom: 1px solid #1e293b; margin-bottom: 20px;
+    }
+    .team-badge {
+      width: 55px; height: 55px; border: 2px solid #facc15; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 8px; background: #0f172a;
+    }
+    .team-badge.away { border-color: #38bdf8; }
+    .score-display { font-size: 36px; font-weight: bold; letter-spacing: 3px; }
+    .live-pill { background: #ea580c; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 5px; }
+
+    /* Media & Pitch Split */
+    .media-pitch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 8px; overflow: hidden; }
+    .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .server-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .server-buttons button {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px;
+    }
+    .server-buttons button.active-srv { border-color: #22c55e; color: #22c55e; }
+
+    /* Pitch Visual */
+    .pitch {
+      background: #14532d; border: 2px solid #22c55e; border-radius: 8px; height: 210px;
+      position: relative; display: flex; align-items: center; justify-content: center;
+    } .pitch-line { width: 2px; height: 100%; background: rgba(255,255,255,0.4); }
+    .pitch-circle { width: 60px; height: 60px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; position: absolute; }
+    .event-bar { background: #1e293b; padding: 8px; border-radius: 5px; font-size: 12px; color: #facc15; margin-top: 10px; text-align: center; }
+
+    /* Right Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .card-panel { background: #131c31; border: 1px solid #1e293b; border-radius: 10px; padding: 18px; }
+    .card-panel h3 { font-size: 15px; margin-bottom: 12px; color: #f8fafc; }
+    .tip-box {
+      background: #0f172a; border: 1px solid #1e293b; padding: 12px; border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tip-badge { border: 1px solid #22c55e; color: #22c55e; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+
+    /* Predict Form */
+    .predict-form { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .predict-form input[type="number"] { width: 45px; padding: 7px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 5px; text-align: center; }
+    .predict-form input[type="text"] { flex: 1; min-width: 110px; padding: 7px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 5px; }
+    .predict-form button { background: #22c55e; color: #000; border: none; padding: 7px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    .leaderboard { list-style: none; font-size: 13px; }
+    .leaderboard li { display: flex; justify-content: space-between; padding: 8px 10px; background: #0f172a; border-radius: 5px; margin-bottom: 6px; }
+    .pts { color: #22c55e; font-weight: bold; }
+
+    /* Poll Bars */
+    .poll-option {
+      background: #0f172a; border: 1px solid #1e293b; padding: 10px; border-radius: 6px;
+      margin-bottom: 8px; display: flex; justify-content: space-between; cursor: pointer; font-size: 13px;
+    }
+    .poll-option:hover { border-color: #22c55e; }
+
+    /* MoMo Modal */
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center;
+    }
+    .modal-box { background: #1e293b; padding: 25px; border-radius: 10px; max-width: 380px; width: 90%; text-align: center; border: 1px solid #facc15; }
+    .momo-pay-btn {
+      display: block; background: #22c55e; color: #000; font-weight: bold; padding: 12px;
+      border-radius: 6px; text-decoration: none; margin: 15px 0;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 900px) {
+      .ticker-container { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .media-pitch-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="#" class="logo">SportsHub<span>.rw</span></a>
+    <ul class="nav-links">
+      <li><a href="#">Live Center</a></li>
+      <li><a href="#">Predict & Win</a></li>
+      <li><a href="#">Amakuru & Transfers</a></li>
+      <li><a href="#">Shampiyona</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-vip" onclick="openModal()">☆ VIP PASS (MoMo)</button>
+      <button class="btn-admin" onclick="adminPrompt()">⚙ Admin</button>
+    </div>
+  </nav><!-- Live & Today's Matches (9 Ukuboza 2026) -->
+  <div class="ticker-container">
+    <div class="ticker-card active">
+      <span class="live-badge">• LIVE • RWANDA PREMIER LEAGUE</span>
+      <strong>Marines FC 1 - 1 Al Merrikh SC</strong>
+    </div>
+    <div class="ticker-card">
+      <span class="live-badge">• LIVE • RWANDA PREMIER LEAGUE</span>
+      <strong>Bugesera FC 0 - 1 Mukura VS</strong>
+    </div>
+    <div class="ticker-card">
+      <span class="upcoming-badge">18:30 • RWANDA PREMIER LEAGUE</span>
+      <strong>Gasogi United vs Rayon Sports</strong>
+    </div>
+    <div class="ticker-card">
+      <span class="upcoming-badge">22:00 • CHAMPIONS LEAGUE</span>
+      <strong>Arsenal vs Real Madrid</strong>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-grid">
+    
+    <!-- Left Column: Match Center -->
+    <div class="match-box">
+      <p style="text-align:center; color:#94a3b8; font-size:12px; margin-bottom:15px;">RWANDA PREMIER LEAGUE - MATCHDAY 12 | Umuganda Stadium</p>
+      
+      <div class="scoreboard">
+        <div>
+          <div class="team-badge">MAR</div>
+          <strong>Marines FC</strong>
+        </div>
+        <div>
+          <div class="score-display">1 - 1</div>
+          <span class="live-pill">LIVE 30'</span>
+          <p style="font-size:11px; color:#22c55e; margin-top:4px;">xG: 0.85 - 0.92</p>
+        </div>
+        <div>
+          <div class="team-badge away">MER</div>
+          <strong>Al Merrikh SC</strong>
+        </div>
+      </div>
+
+      <div class="media-pitch-grid">
+        <!-- Video Stream -->
+        <div>
+          <div class="video-wrapper">
+            <!-- Simbuza LINK_YA_LIVE na link ya YouTube cyangwa Stream yawe -->
+            <iframe id="livePlayer" src="https://youtube.com" allowfullscreen></iframe>
+          </div>
+          <div class="server-buttons">
+            <button class="active-srv" onclick="changeServer(this, 'https://youtube.com')">Server 1 (HD)</button>
+            <button onclick="changeServer(this, 'https://youtube.com')">Server 2 (SD)</button>
+            <button onclick="changeServer(this, 'https://youtube.com')">Radio Commentary</button>
+          </div>
+        </div> <!-- Pitch Tracker -->
+        <div>
+          <div class="pitch">
+            <div class="pitch-line"></div>
+            <div class="pitch-circle"></div>
+          </div>
+          <div class="event-bar">⚡ Dangerous Attack: Marines FC (28' Corner Kick)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Predictions & Polls -->
+    <div class="sidebar">
+      
+      <!-- AI Prediction -->
+      <div class="card-panel">
