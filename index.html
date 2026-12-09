@@ -30,7 +30,7 @@
     <div class="live-ticker">
         <div class="match-pill active-match" onclick="selectMatch('APR FC', 'Rayon Sports', '2 - 1', '1.84 - 1.22', 'LIVE 67\'', 'Kigali Pelé Stadium', '61% Win probability', 'Over 2.5 Goals (1.85)', this)">
             <div class="live-dot">● LIVE 67' • RWANDA PREMIER LEAGUE</div>
-            <div><strong id="ticker-apr">🛡️ APR FC 2 - 1 🔵 Rayon Sports</strong></div>
+            <div><strong id="ticker-apr">APR FC 2 - 1 Rayon Sports</strong></div>
         </div>
         <div class="match-pill" onclick="selectMatch('Arsenal', 'Man City', '1 - 1', '1.45 - 1.50', 'LIVE 42\'', 'Emirates Stadium', '44% Win probability', 'BTTS - Yes (1.65)', this)">
             <div class="live-dot">● LIVE 42' • PREMIER LEAGUE</div>
@@ -51,29 +51,36 @@
             <div class="card">
                 <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-bottom:4px;">RWANDA PREMIER LEAGUE - MATCHDAY 16</div>
                 <div class="scoreboard">
-                    <div><div style="font-size:32px;">🛡️</div><h3 id="team1-name">APR FC</h3></div>
+                    <div>
+                        <div class="team-badge badge-apr">APR</div>
+                        <h3 id="team1-name">APR FC</h3>
+                    </div>
                     <div>
                         <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;" id="match-stadium">📍 Kigali Pelé Stadium</div>
                         <div class="score" id="match-score">2 - 1</div>
                         <span class="match-time" id="match-status">LIVE 67'</span>
                         <div class="xg-badge" id="match-xg">xG: 1.84 - 1.22</div>
                     </div>
-                    <div><div style="font-size:32px;">🔵</div><h3 id="team2-name">Rayon Sports</h3></div>
+                    <div>
+                        <div class="team-badge badge-rayon">RAY</div>
+                        <h3 id="team2-name">Rayon Sports</h3>
+                    </div>
                 </div>
 
                 <div class="media-grid">
                     <div>
                         <div class="video-screen" id="stream-box">
                             <span class="quality-tag" id="stream-quality">● LIVE - HD 1080p (Adaptive)</span>
+                            <span style="position:absolute; top:8px; right:10px; font-size:11px; color:#fff; font-weight:bold;">SportsHub.rw Live</span>
                             <div style="font-size:36px; margin-bottom:6px;" class="hide-low-data">▶️</div>
-                            <p style="font-weight:bold; font-size:13px;" id="stream-title">SportsHub.rw Live (Server 1 HD)</p>
+                            <p style="font-weight:bold; font-size:13px;" id="stream-title">Server 1 (HD Adaptive)</p>
                             <p style="font-size:11px; color:var(--text-muted);" class="hide-low-data">Kanda kuri Admin ushyiremo Link ya Live Stream</p>
                         </div>
                         <div class="server-bar">
                             <button class="server-btn active" onclick="switchServer('Server 1 (HD)', '● LIVE - HD 1080p (Adaptive)', this)">📺 Server 1 (HD)</button>
-                            <button class="server-btn" onclick="switchServer('Server 2 (SD/Low Data)', '● LIVE - SD 480p (Low Data)', this)">📺 Server 2 (SD)</button>
-                            <button class="server-btn" onclick="switchServer('Radio Commentary (B&B FM)', '📻 AUDIO ONLY - 32kbps', this)">📻 Radio Commentary</button>
-                            <button class="server-btn" onclick="switchServer('Multi-Angle Camera', '🎥 MULTI-ANGLE HD', this)">🎥 Multi-Angle</button>
+                            <button class="server-btn" onclick="switchServer('Server 2 (SD)', '● LIVE - SD 480p (Low Data)', this)">📺 Server 2 (SD)</button>
+                            <button class="server-btn" onclick="switchServer('Radio Commentary', '📻 AUDIO ONLY - 32kbps', this)">📻 Radio Commentary</button>
+                            <button class="server-btn" onclick="switchServer('Multi-Angle', '🎥 MULTI-ANGLE HD', this)">🎥 Multi-Angle</button>
                         </div>
                     </div>
 
@@ -103,35 +110,31 @@
                 <div id="tab-stats" class="tab-content active">
                     <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:15px; align-items:center;">
                         <div>
-                            <div class="stat-row"><div class="stat-labels"><span>56%</span><span>Possession</span><span>44%</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:56%;"></div><div class="stat-fill-away" style="width:44%;"></div></div></div>
-                            <div class="stat-row"><div class="stat-labels"><span>12</span><span>Shots</span><span>9</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:57%;"></div><div class="stat-fill-away" style="width:43%;"></div></div></div>
-                            <div class="stat-row"><div class="stat-labels"><span>1.84</span><span>xG</span><span>1.22</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:60%;"></div><div class="stat-fill-away" style="width:40%;"></div></div></div>
-                            <div class="stat-row"><div class="stat-labels"><span>8</span><span>Fouls</span><span>11</span></div><div class="stat-bar"><div class="stat-fill-home" style="width:42%;"></div><div class="stat-fill-away" style="width:58%;"></div></div></div>
+                            <div class="stat-row">
+                                <div class="stat-labels"><span>56%</span><span>Possession</span><span>44%</span></div>
+                                <div class="split-bar"><div class="bar-left"><div class="fill-home" style="width:56%;"></div></div><div class="bar-right"><div class="fill-away" style="width:44%;"></div></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-labels"><span>12</span><span>Shots</span><span>9</span></div>
+                                <div class="split-bar"><div class="bar-left"><div class="fill-home" style="width:60%;"></div></div><div class="bar-right"><div class="fill-away" style="width:45%;"></div></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-labels"><span>1.84</span><span>xG</span><span>1.22</span></div>
+                                <div class="split-bar"><div class="bar-left"><div class="fill-home" style="width:65%;"></div></div><div class="bar-right"><div class="fill-away" style="width:42%;"></div></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-labels"><span>8</span><span>Fouls</span><span>11</span></div>
+                                <div class="split-bar"><div class="bar-left"><div class="fill-home" style="width:40%;"></div></div><div class="bar-right"><div class="fill-away" style="width:55%;"></div></div></div>
+                            </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                            <div style="background:#14532d; border:1px solid #22c55e; height:110px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#bbf7d0;">APR 4-3-3</div>
-                            <div style="background:#1e3a8a; border:1px solid #38bdf8; height:110px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#bae6fd;">Rayon 4-2-3-1</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="tab-lineups" class="tab-content">
-                    <div class="lineup-grid">
-                        <div>
-                            <h4 style="color:var(--primary); margin-bottom:6px;">APR FC (4-3-3)</h4>
-                            <div class="player-item"><span>1. Pavelh Ndzila (GK)</span><span>7.4</span></div>
-                            <div class="player-item"><span>8. Ruboneka J. Bosco ⚽</span><span>8.9</span></div>
-                            <div class="player-item" style="color:var(--danger);"><span>🏥 Yunusu Nshimiyimana (Injury)</span><span>Out</span></div>
-                        </div>
-                        <div>
-                            <h4 style="color:var(--info); margin-bottom:6px;">Rayon Sports (4-2-3-1)</h4>
-                            <div class="player-item"><span>1. Khadime Ndiaye (GK)</span><span>7.1</span></div>
-                            <div class="player-item"><span>11. Muhire Kevin ⚽</span><span>8.4</span></div>
-                            <div class="player-item" style="color:var(--accent);"><span>🟨 Rwatubyaye Abdul (Suspended)</span><span>Out</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="tab-compare" class="tab-content">
-                    <table>
-                        <tr><th>Ruboneka J. Bosco (APR)</th><th>Stats</th><th>Muhire Kevin (Rayon)</th></tr>
+                        <div class="mini-pitches">
+                            <div class="mini-pitch">
+                                <div class="mini-dot" style="background:var(--primary); top:45%; left:8%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:20%; left:28%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:45%; left:28%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:70%; left:28%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:25%; left:55%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:45%; left:55%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:65%; left:55%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:20%; left:80%;"></div>
+                                <div class="mini-dot" style="background:var(--primary); top:45%; left:85%;"></div>
