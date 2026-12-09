@@ -1,552 +1,136 @@
+
 <!DOCTYPE html>
-<html lang="rw">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SportsHub.rw - Live Scores & Amarushanwa Yose</title>
-  <script src="https://jsdelivr.net"></script>
+  <title>SportsHub.rw</title>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #0b1120; color: #f8fafc; }
-
-    /* Navbar */
-    .navbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 15px 25px; background-color: #0f172a; border-bottom: 1px solid #1e293b; flex-wrap: wrap; gap: 10px;
-    }
-    .logo { font-size: 24px; font-weight: bold; color: #22c55e; text-decoration: none; }
-    .logo span { color: #fff; }
-    .sync-status { font-size: 11px; color: #22c55e; background: #131c31; padding: 4px 10px; border-radius: 12px; border: 1px solid #22c55e; }
-    .nav-actions { display: flex; gap: 10px; align-items: center; }
-    .btn-vip { background: #facc15; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .btn-admin { background: #22c55e; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-
-    /* League Tabs */
-    .leagues-bar {
-      display: flex; gap: 10px; padding: 15px 25px; background: #0f172a;
-      border-bottom: 1px solid #1e293b; overflow-x: auto; white-space: nowrap;
-    }
-    .league-btn {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
-    }
-    .league-btn:hover, .league-btn.active {
-      background: #22c55e; color: #000; border-color: #22c55e;
+    * {
+      box-sizing: border-box;
     }
 
-    /* Filter Bar */
-    .filter-bar {
-      display: flex; gap: 8px; padding: 12px 25px 0; align-items: center; flex-wrap: wrap;
-    }
-    .filter-btn {
-      background: transparent; color: #94a3b8; border: 1px solid #334155;
-      padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
-    }
-    .filter-btn.active-filter { background: #334155; color: #fff; border-color: #22c55e; }
-
-    /* Matches Grid */
-    .matches-selector {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px; padding: 15px 25px; max-height: 290px; overflow-y: auto;
-    }
-    .match-card {
-      background: #131c31; border: 1px solid #1e293b; padding: 12px 15px;
-      border-radius: 8px; cursor: pointer; transition: 0.2s;
-    }
-    .match-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
-    .match-card.selected { border: 2px solid #22c55e; background: #16243d; }
-    .match-status { font-size: 11px; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .tag-live { background: #ea580c; color: #fff; padding: 2px 7px; border-radius: 4px; }
-    .tag-upcoming { background: #1e293b; color: #38bdf8; padding: 2px 7px; border-radius: 4px; border: 1px solid #38bdf8; }
-    .tag-ft { background: #334155; color: #cbd5e1; padding: 2px 7px; border-radius: 4px; }
-    .match-teams { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 6px; }
-
-    /* Main Layout */
-    .main-grid {
-      display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 10px 25px 40px;
+    body {
+      margin: 0;
+      background: #0b1220;
+      color: white;
+      font-family: Arial, sans-serif;
     }
 
-    /* Scoreboard & Player */
-    .match-box { background: #131c31; border: 1px solid #1e293b; border-radius: 10px; padding: 20px; }
-    .scoreboard {
-      display: flex; justify-content: space-around; align-items: center; text-align: center;
-      padding-bottom: 20px; border-bottom: 1px solid #1e293b; margin-bottom: 20px;
-    }
-    .team-badge {
-      width: 55px; height: 55px; border: 2px solid #facc15; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 8px; background: #0f172a; overflow: hidden;
-    }
-    .team-badge img { width: 40px; height: 40px; object-fit: contain; }
-    .team-badge.away { border-color: #38bdf8; }
-    .score-display { font-size: 32px; font-weight: bold; letter-spacing: 2px; }
-    .live-pill { background: #ea580c; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 5px; }
-    .upcoming-pill { background: #0284c7; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 5px; }
-
-    /* Video & Pitch */
-    .media-pitch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 8px; overflow: hidden; }
-    .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-    .server-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .server-buttons button {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px;
-    }
-    .server-buttons button.active-srv { border-color: #22c55e; color: #22c55e; }
-
-    .pitch {
-      background: #14532d; border: 2px solid #22c55e; border-radius: 8px; height: 210px;
-      position: relative; display: flex; align-items: center; justify-content: center;
-    }
-    .pitch-line { width: 2px; height: 100%; background: rgba(255,255,255,0.4); }
-    .pitch-circle { width: 60px; height: 60px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; position: absolute; }
-    .event-bar { background: #1e293b; padding: 8px; border-radius: 5px; font-size: 12px; color: #facc15; margin-top: 10px; text-align: center; }
-
-    /* Sidebar */
-    .sidebar { display: flex; flex-direction: column; gap: 20px; }
-    .card-panel { background: #131c31; border: 1px solid #1e293b; border-radius: 10px; padding: 18px; }
-    .card-panel h3 { font-size: 15px; margin-bottom: 12px; }
-    .predict-form { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .predict-form input[type="number"] { width: 45px; padding: 7px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 5px; text-align: center; }
-    .predict-form input[type="text"] { flex: 1; min-width: 110px; padding: 7px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 5px; }
-    .predict-form button { background: #22c55e; color: #000; border: none; padding: 7px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; }
-    .leaderboard { list-style: none; font-size: 13px; }
-    .leaderboard li { display: flex; justify-content: space-between; padding: 8px 10px; background: #0f172a; border-radius: 5px; margin-bottom: 6px; }
-    .pts { color: #22c55e; font-weight: bold; }
-
-    /* MoMo Modal */
-    .modal-overlay {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center;
-    }
-    .modal-box { background: #1e293b; padding: 25px; border-radius: 10px; max-width: 380px; width: 90%; text-align: center; border: 1px solid #facc15; }
-    .momo-pay-btn {
-      display: block; background: #22c55e; color: #000; font-weight: bold; padding: 12px;
-      border-radius: 6px; text-decoration: none; margin: 15px 0;
+    header {
+      background: #111a2c;
+      padding: 20px;
+      border-bottom: 1px solid #26364d;
     }
 
-    @media (max-width: 900px) {
-      .main-grid, .media-pitch-grid { grid-template-columns: 1fr; }
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .logo span {
+      color: #20c879;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    h2 {
+      color: #20c879;
+    }
+
+    .match {
+      background: #141f33;
+      border: 1px solid #293b55;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 600px;
+    }
+
+    .teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      text-align: center;
+    }
+
+    .score {
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .live {
+      color: #ff783b;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    button {
+      background: #20c879;
+      color: #071b11;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background: #16a765;
     }
   </style>
 </head>
+
 <body>
 
-  <nav class="navbar">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <a href="#" class="logo">SportsHub<span>.rw</span></a>
-      <span class="sync-status" id="syncBadge">Auto-Sync: LIVE (30s)</span>
+  <header>
+    <div class="logo">
+      SportsHub<span>.rw</span>
     </div>
-    <div class="nav-actions">
-      <button class="btn-vip" onclick="openModal()">VIP PASS (MoMo)</button>
-      <button class="btn-admin" onclick="adminPrompt()">Admin</button>
-    </div>
-  </nav>
+  </header>
 
-  <div class="leagues-bar" id="leaguesBar">
-    <button class="league-btn active" onclick="selectLeague('rpl', this)">[RW] Rwanda Premier League</button>
-    <button class="league-btn" onclick="selectLeague('uefa.champions', this)">[UCL] UEFA Champions League</button>
-    <button class="league-btn" onclick="selectLeague('eng.1', this)">[ENG] Premier League</button>
-    <button class="league-btn" onclick="selectLeague('esp.1', this)">[ESP] La Liga</button>
-    <button class="league-btn" onclick="selectLeague('ita.1', this)">[ITA] Serie A</button>
-    <button class="league-btn" onclick="selectLeague('ger.1', this)">[GER] Bundesliga</button>
-    <button class="league-btn" onclick="selectLeague('fra.1', this)">[FRA] Ligue 1</button>
+  <div class="container">
+
+    <h2>Live Football Center</h2>
+
+    <div class="match">
+
+      <div class="teams">
+        <div>
+          <h3>Marines FC</h3>
+        </div>
+
+        <div class="score">
+          0 - 0
+        </div>
+
+        <div>
+          <h3>Al Merrikh SC</h3>
+        </div>
+      </div>
+
+      <div class="live">
+        ● LIVE
+      </div>
+
+      <button onclick="showMessage()">
+        Match Details
+      </button>
+
+    </div>
+
   </div>
 
-  <div class="filter-bar">
-    <span style="font-size:12px; color:#94a3b8;">Erekana:</span>
-    <button class="filter-btn active-filter" onclick="setFilter('ALL', this)">Yose (Iminsi 15)</button>
-    <button class="filter-btn" onclick="setFilter('LIVE', this)">LIVE Ubu</button>
-    <button class="filter-btn" onclick="setFilter('UPCOMING', this)">UPCOMING (Iza)</button>
-    <button class="filter-btn" onclick="setFilter('FT', this)">Yarangiye (FT)</button>
-  </div>
+  <script>
+    function showMessage() {
+      alert("Welcome to SportsHub.rw!");
+    }
+  </script>
 
-  <div class="matches-selector" id="matchesList"></div>
-
-  <div class="main-grid">
-    <div class="match-box">
-      <p id="matchMeta" style="text-align:center; color:#94a3b8; font-size:12px; margin-bottom:15px;"></p>
-      
-      <div class="scoreboard">
-        <div>
-          <div class="team-badge" id="homeLogoBox">MAR</div>
-          <strong id="homeName">Marines FC</strong>
-        </div>
-        <div>
-          <div class="score-display" id="matchScore">0 - 0</div>
-          <span class="live-pill" id="matchBadge">LIVE</span>
-        </div>
-        <div>
-          <div class="team-badge away" id="awayLogoBox">MER</div>
-          <strong id="awayName">Al Merrikh SC</strong>
-        </div>
-      </div>// Imikino ibitse imbere (Fallback) kugira ngo urubuga ruhite ruyerekana ako kanya nta gutegereza
-const fallbackMatches = {
-rpl: [
-{
-id: "rpl1", league: "RWANDA PREMIER LEAGUE - MATCHDAY 12", stadium: "Umuganda Stadium",
-home: "Marines FC", homeShort: "MAR", homeLogo: "", away: "Al Merrikh SC", awayShort: "MER", awayLogo: "",
-score: "0 - 0", status: "LIVE 56'", state: "LIVE",
-event: "LIVE: Igice cya kabiri kigeze ku munota wa 56",
-srv1: "mux.dev",
-srv2: "youtube.com", srv3: ""
-},
-{
-id: "rpl2", league: "RWANDA PREMIER LEAGUE - MATCHDAY 12", stadium: "Bugesera Stadium",
-home: "Bugesera FC", homeShort: "BUG", homeLogo: "", away: "Mukura VS", awayShort: "MUK", awayLogo: "",
-score: "0 - 0", status: "LIVE 56'", state: "LIVE",
-event: "LIVE: Umukino urakomeje i Bugesera",
-srv1: "mux.dev", srv2: "", srv3: ""
-},
-{
-id: "rpl3", league: "RWANDA PREMIER LEAGUE - MATCHDAY 12", stadium: "Kigali Pelé Stadium",
-home: "Gasogi United", homeShort: "GAS", homeLogo: "", away: "Rayon Sports", awayShort: "RAY", awayLogo: "",
-score: "vs", status: "Uyu munsi 18:30", state: "UPCOMING",
-event: "UPCOMING: Uyu munsi saa 18:30 za Kigali",
-srv1: "", srv2: "", srv3: ""
-},
-{
-id: "rpl4", league: "RWANDA PREMIER LEAGUE - MATCHDAY 13", stadium: "Kigali Pelé Stadium",
-home: "Rayon Sports", homeShort: "RAY", homeLogo: "", away: "AS Kigali", awayShort: "ASK", awayLogo: "",
-score: "vs", status: "12 Dec 18:30", state: "UPCOMING",
-event: "UPCOMING: Ku wa Gatandatu 12 Ukuboza saa 18:30",
-srv1: "", srv2: "", srv3: ""
-},
-{
-id: "rpl5", league: "RWANDA PREMIER LEAGUE - MATCHDAY 13", stadium: "Kigali Pelé Stadium",
-home: "APR FC", homeShort: "APR", homeLogo: "", away: "Gicumbi FC", awayShort: "GIC", awayLogo: "",
-score: "vs", status: "13 Dec 15:00", state: "UPCOMING",
-event: "UPCOMING: Ku Cyumweru 13 Ukuboza saa 15:00",
-srv1: "", srv2: "", srv3: ""
-},
-{
-id: "rpl6", league: "RWANDA PREMIER LEAGUE - MATCHDAY 14", stadium: "Kigali Pelé Stadium",
-home: "APR FC", homeShort: "APR", homeLogo: "", away: "Kiyovu Sports", awayShort: "KIY", awayLogo: "",
-score: "vs", status: "16 Dec 18:00", state: "UPCOMING",
-event: "UPCOMING: Ku wa Gatatu 16 Ukuboza saa 18:00",
-srv1: "", srv2: "", srv3: ""
-}
-],
-"uefa.champions": [
-{
-id: "ucl1", league: "UEFA CHAMPIONS LEAGUE - MATCHDAY 6", stadium: "Emirates Stadium",
-home: "Arsenal FC", homeShort: "ARS", homeLogo: "", away: "Real Madrid", awayShort: "RMA", awayLogo: "",
-score: "vs", status: "Uyu munsi 22:00", state: "UPCOMING",
-event: "UPCOMING: Uyu munsi nijoro saa 22:00",
-srv1: "", srv2: "", srv3: ""
-},
-{
-id: "ucl2", league: "UEFA CHAMPIONS LEAGUE - MATCHDAY 6", stadium: "Anfield",
-home: "Liverpool FC", homeShort: "LIV", homeLogo: "", away: "FC Porto", awayShort: "POR", awayLogo: "",
-score: "vs", status: "Uyu munsi 22:00", state: "UPCOMING",
-event: "UPCOMING: Uyu munsi nijoro saa 22:00",
-srv1: "", srv2: "", srv3: ""
-},
-{
-id: "ucl3", league: "UEFA CHAMPIONS LEAGUE - MATCHDAY 6", stadium: "Signal Iduna Park",
-home: "Borussia Dortmund", homeShort: "BVB", homeLogo: "", away: "Inter Milan", awayShort: "INT", awayLogo: "",
-score: "vs", status: "Uyu munsi 22:00", state: "UPCOMING",
-event: "UPCOMING: Uyu munsi nijoro saa 22:00",
-srv1: "", srv2: "", srv3: ""
-}
-],
-"eng.1": [
-{
-id: "epl1", league: "PREMIER LEAGUE - MATCHWEEK 15", stadium: "Anfield",
-home: "Liverpool FC", homeShort: "LIV", homeLogo: "", away: "Leeds United", awayShort: "LEE", awayLogo: "",
-score: "vs", status: "12 Dec 17:00", state: "UPCOMING",
-event: "UPCOMING: 12 Ukuboza saa 17:00", srv1: "", srv2: "", srv3: ""
-},
-{
-id: "epl2", league: "PREMIER LEAGUE - MATCHWEEK 15", stadium: "Etihad Stadium",
-home: "Manchester City", homeShort: "MCI", homeLogo: "", away: "Chelsea FC", awayShort: "CHE", awayLogo: "",
-score: "vs", status: "12 Dec 19:30", state: "UPCOMING",
-event: "UPCOMING: 12 Ukuboza saa 19:30", srv1: "", srv2: "", srv3: ""
-},
-{
-id: "epl3", league: "PREMIER LEAGUE - MATCHWEEK 15", stadium: "Emirates Stadium",
-home: "Arsenal FC", homeShort: "ARS", homeLogo: "", away: "Bournemouth", awayShort: "BOU", awayLogo: "",
-score: "vs", status: "13 Dec 16:00", state: "UPCOMING",
-event: "UPCOMING: 13 Ukuboza saa 16:00", srv1: "", srv2: "", srv3: ""
-}
-],
-"esp.1": [
-{
-id: "esp1", league: "LA LIGA - MATCHDAY 16", stadium: "La Rosaleda",
-home: "Málaga CF", homeShort: "MAL", homeLogo: "", away: "FC Barcelona", awayShort: "BAR", awayLogo: "",
-score: "vs", status: "12 Dec 19:30", state: "UPCOMING",
-event: "UPCOMING: 12 Ukuboza saa 19:30", srv1: "", srv2: "", srv3: ""
-},
-{
-id: "esp2", league: "LA LIGA - MATCHDAY 16", stadium: "Santiago Bernabéu",
-home: "Real Madrid", homeShort: "RMA", homeLogo: "", away: "CA Osasuna", awayShort: "OSA", awayLogo: "",
-score: "vs", status: "13 Dec 22:00", state: "UPCOMING",
-event: "UPCOMING: 13 Ukuboza saa 22:00", srv1: "", srv2: "", srv3: ""
-}
-],
-"ita.1": [
-{
-id: "ita1", league: "SERIE A - MATCHDAY 15", stadium: "San Siro",
-home: "Inter Milan", homeShort: "INT", homeLogo: "", away: "Torino FC", awayShort: "TOR", awayLogo: "",
-score: "vs", status: "13 Dec 16:00", state: "UPCOMING",
-event: "UPCOMING: 13 Ukuboza saa 16:00", srv1: "", srv2: "", srv3: ""
-},
-{
-id: "ita2", league: "SERIE A - MATCHDAY 15", stadium: "Diego Armando Maradona",
-home: "SSC Napoli", homeShort: "NAP", homeLogo: "", away: "AC Milan", awayShort: "MIL", awayLogo: "",
-score: "vs", status: "13 Dec 21:45", state: "UPCOMING",
-event: "UPCOMING: 13 Ukuboza saa 21:45", srv1: "", srv2: "", srv3: ""
-}
-],
-"ger.1": [
-{
-id: "ger1", league: "BUNDESLIGA - MATCHDAY 13", stadium: "Signal Iduna Park",
-home: "Borussia Dortmund", homeShort: "BVB", homeLogo: "", away: "FC Augsburg", awayShort: "FCA", awayLogo: "",
-score: "vs", status: "12 Dec 16:30", state: "UPCOMING",
-event: "UPCOMING: 12 Ukuboza saa 16:30", srv1: "", srv2: "", srv3: ""
-},
-{
-id: "ger2", league: "BUNDESLIGA - MATCHDAY 13", stadium: "PreZero Arena",
-home: "TSG Hoffenheim", homeShort: "TSG", homeLogo: "", away: "Bayern Munich", awayShort: "BAY", awayLogo: "",
-score: "vs", status: "13 Dec 18:30", state: "UPCOMING",
-event: "UPCOMING: 13 Ukuboza saa 18:30", srv1: "", srv2: "", srv3: ""
-}
-],
-"fra.1": [
-{
-id: "fra1", league: "LIGUE 1 - MATCHDAY 14", stadium: "Parc des Princes",
-home: "Paris Saint-Germain", homeShort: "PSG", homeLogo: "", away: "AS Monaco", awayShort: "ASM", awayLogo: "",
-score: "vs", status: "12 Dec 22:00", state: "UPCOMING",
-event: "UPCOMING: 12 Ukuboza saa 22:00", srv1: "", srv2: "", srv3: ""
-}
-]
-};
-const customStreams = {};
-let currentLeague = 'rpl';
-let currentFilter = 'ALL';
-let allFetchedMatches = fallbackMatches['rpl'];
-let selectedMatchId = 'rpl1';
-let hlsInstance = null;
-function get15DaysRange() {
-const today = new Date();
-const future = new Date();
-future.setDate(today.getDate() + 15);
-const fmt = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-return ${fmt(today)}-${fmt(future)};
-}
-async function fetchLiveScores() {
-const badge = document.getElementById('syncBadge');
-// Banza werekane imikino ibitse imbere ako kanya kugira ngo bitatinda
-if (fallbackMatches[currentLeague]) {
-allFetchedMatches = fallbackMatches[currentLeague];
-renderMatches();
-}
-if (currentLeague === 'rpl') {
-badge.textContent = "Auto-Sync: LIVE (30s)";
-return;
-}
-try {
-badge.textContent = "Ivugurura API...";
-const dateRange = get15DaysRange();
-const url = https://espn.com{currentLeague}/scoreboard?dates=${dateRange};
-const res = await fetch(url);
-if (!res.ok) throw new Error("API error");
-const data = await res.json();
-if (data.events && data.events.length > 0) {
-const leagueTitle = data.leagues && data.leagues[0] ? data.leagues[0].name : currentLeague.toUpperCase();
-allFetchedMatches = data.events.map(ev => {
-const comp = ev.competitions[0];
-const homeComp = comp.competitors.find(c => c.homeAway === 'home');
-const awayComp = comp.competitors.find(c => c.homeAway === 'away');
-const statusType = ev.status.type.state;
-let matchState = 'UPCOMING';
-let statusLabel = ev.status.type.shortDetail;
-if (statusType === 'in') {
-matchState = 'LIVE';
-statusLabel = 'LIVE ' + ev.status.displayClock;
-} else if (statusType === 'post') {
-matchState = 'FT';
-statusLabel = 'FT';
-}
-const scoreText = (statusType === 'pre') ? 'vs' : ${homeComp.score} - ${awayComp.score};
-const savedStream = customStreams[ev.id] || {};
-return {
-id: ev.id,
-league: leagueTitle,
-stadium: comp.venue ? comp.venue.fullName : "Stadium",
-home: homeComp.team.shortDisplayName || homeComp.team.name,
-homeShort: homeComp.team.abbreviation || "HOM",
-homeLogo: homeComp.team.logo || "",
-away: awayComp.team.shortDisplayName || awayComp.team.name,
-awayShort: awayComp.team.abbreviation || "AWY",
-awayLogo: awayComp.team.logo || "",
-score: scoreText,
-status: statusLabel,
-state: matchState,
-event: ${statusLabel} • ${ev.name},
-srv1: savedStream.srv1 || (matchState === 'LIVE' ? "mux.dev" : ""),
-srv2: savedStream.srv2 || "",
-srv3: savedStream.srv3 || ""
-};
-});
-renderMatches();
-}
-const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-badge.textContent = Byavuguruwe: ${now};
-} catch (err) {
-badge.textContent = "Live Schedule Ready";
-}
-}
-function selectLeague(leagueCode, btnElement) {
-currentLeague = leagueCode;
-selectedMatchId = null;
-if (btnElement) {
-document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
-btnElement.classList.add('active');
-}
-fetchLiveScores();
-}
-function setFilter(filterState, btnElement) {
-currentFilter = filterState;
-document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active-filter'));
-btnElement.classList.add('active-filter');
-renderMatches();
-}
-function renderMatches() {
-const container = document.getElementById('matchesList');
-container.innerHTML = "";
-let matches = allFetchedMatches || [];
-if (currentFilter !== 'ALL') {
-matches = matches.filter(m => m.state === currentFilter);
-}
-if (matches.length === 0) {
-container.innerHTML = <p style="color:#94a3b8; font-size:13px;">Nta mikino ya ${currentFilter} ihari muri iri rushanwa ubu.</p>;
-return;
-}
-if (!selectedMatchId || !matches.find(m => m.id === selectedMatchId)) {
-selectedMatchId = matches[0].id;
-}
-matches.forEach(m => {
-const isSelected = (m.id === selectedMatchId);
-const card = document.createElement('div');
-card.className = "match-card" + (isSelected ? " selected" : "");
-let tagClass = 'tag-upcoming';
-if (m.state === 'LIVE') tagClass = 'tag-live';
-if (m.state === 'FT') tagClass = 'tag-ft';
-card.innerHTML = <div class="match-status"> <span class="${tagClass}">${m.status}</span> <span style="color:#64748b;">${m.stadium}</span> </div> <div class="match-teams"> <span>${m.home}</span> <span style="color:#22c55e;">${m.score}</span> <span>${m.away}</span> </div>;
-card.onclick = () => {
-selectedMatchId = m.id;
-renderMatches();
-};
-container.appendChild(card);
-if (isSelected) loadMatch(m);
-});
-}
-function loadMatch(match) {
-document.getElementById('matchMeta').textContent = ${match.league} | ${match.stadium};
-document.getElementById('homeName').textContent = match.home;
-document.getElementById('awayName').textContent = match.away;
-const homeLogoBox = document.getElementById('homeLogoBox');
-homeLogoBox.innerHTML = match.homeLogo ? <img src="${match.homeLogo}" alt="${match.homeShort}"> : match.homeShort;
-const awayLogoBox = document.getElementById('awayLogoBox');
-awayLogoBox.innerHTML = match.awayLogo ? <img src="${match.awayLogo}" alt="${match.awayShort}"> : match.awayShort;
-document.getElementById('matchScore').textContent = match.score;
-const badge = document.getElementById('matchBadge');
-badge.textContent = match.status;
-badge.className = match.state === 'LIVE' ? 'live-pill' : 'upcoming-pill';
-document.getElementById('matchEvent').textContent = match.event;
-document.getElementById('predictTitle').textContent = Predict & Win: ${match.home} vs ${match.away};
-setStream(1, match);
-}
-function setStream(srvNum, matchObj) {
-const match = matchObj || allFetchedMatches.find(m => m.id === selectedMatchId);
-if (!match) return;
-document.querySelectorAll('.server-buttons button').forEach(b => b.classList.remove('active-srv'));
-document.getElementById('btnSrv' + srvNum).classList.add('active-srv');
-const link = (match['srv' + srvNum] || "").trim();
-const videoEl = document.getElementById('html5Player');
-const iframeEl = document.getElementById('iframePlayer');
-if (hlsInstance) {
-hlsInstance.destroy();
-hlsInstance = null;
-}
-if (!link) {
-videoEl.pause();
-videoEl.style.display = 'none';
-iframeEl.style.display = 'none';
-return;
-}
-if (link.includes('.m3u8')) {
-iframeEl.style.display = 'none';
-iframeEl.src = "";
-videoEl.style.display = 'block';
-if (Hls.isSupported()) {
-hlsInstance = new Hls();
-hlsInstance.loadSource(link);
-hlsInstance.attachMedia(videoEl);
-hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
-videoEl.play().catch(() => {});
-});
-} else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-videoEl.src = link;
-videoEl.play().catch(() => {});
-}
-} else if (link.includes('.mp4')) {
-iframeEl.style.display = 'none';
-iframeEl.src = "";
-videoEl.style.display = 'block';
-videoEl.src = link;
-videoEl.play().catch(() => {});
-} else {
-videoEl.pause();
-videoEl.style.display = 'none';
-iframeEl.style.display = 'block';
-let cleanEmbed = link;
-if (link.includes('youtube.com')) {
-const videoId = link.split('v=')[1].split('&')[0];
-cleanEmbed = https://youtube.com{videoId}?autoplay=1;
-} else if (link.includes('youtu.be/')) {
-const videoId = link.split('youtu.be/')[1].split('?')[0];
-cleanEmbed = https://youtube.com{videoId}?autoplay=1;
-}
-iframeEl.src = cleanEmbed;
-}
-}
-function submitPrediction() {
-const match = allFetchedMatches.find(m => m.id === selectedMatchId);
-const home = document.getElementById('homeScore').value;
-const away = document.getElementById('awayScore').value;
-const name = document.getElementById('fanName').value.trim();
-if (!name || home === "" || away === "") {
-alert("Andika ibitego n'izina ryawe!");
-return;
-}
-const li = document.createElement('li');
-li.innerHTML = <span>${name} (${match.homeShort} ${home}-${away} ${match.awayShort})</span> <span class="pts">+10 pts</span>;
-document.getElementById('leaderboard').prepend(li);
-document.getElementById('fanName').value = "";
-document.getElementById('homeScore').value = "";
-document.getElementById('awayScore').value = "";
-}
-function openModal() { document.getElementById('momoModal').style.display = 'flex'; }
-function closeModal() { document.getElementById('momoModal').style.display = 'none'; }
-function adminPrompt() {
-const match = allFetchedMatches.find(m => m.id === selectedMatchId);
-if (!match) return;
-const pass = prompt("Umubare w'ibanga wa Admin:");
-if (pass === "1234") {
-const newLink = prompt(Shyiramo Link ya Live Stream (.m3u8, .mp4, cyangwa YouTube) kuri ${match.home} vs ${match.away}:);
-if (newLink) {
-customStreams[match.id] = { srv1: newLink };
-match.srv1 = newLink;
-setStream(1, match);
-alert("Live Stream yashyizweho neza!");
-}
-} else if (pass !== null) {
-alert("Umubare w'ibanga si wo!");
-}
-}
-// Tangiza urubuga ako kanya
-renderMatches();
-fetchLiveScores();
-setInterval(fetchLiveScores, 30000);
-
-
+</body>
+</html>
