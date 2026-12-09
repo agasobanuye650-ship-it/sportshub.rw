@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SportsHub.rw | Live Match Center, Stats, Transfers & Amakuru</title>
+    <title>SportsHub.rw | Live Match Center, Stats, Predict & Win</title>
     <style>
         :root {
             --bg-dark: #0b0f19;
@@ -25,8 +25,14 @@
         .logo span { color: var(--primary); }
         nav a { color: var(--text-muted); text-decoration: none; margin: 0 12px; font-weight: 600; font-size: 14px; transition: 0.3s; }
         nav a:hover, nav a.active { color: var(--primary); }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .btn-alert { background: var(--bg-hover); color: var(--accent); border: 1px solid var(--accent); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
         .btn-vip { background: linear-gradient(45deg, #ff8f00, #ffca28); color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn-admin { background: var(--bg-hover); color: white; border: 1px solid var(--primary); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-left: 8px; font-weight: bold; }
+        .btn-admin { background: var(--bg-hover); color: white; border: 1px solid var(--primary); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+
+        /* GOAL ALERT BANNER */
+        .goal-banner { display: none; background: linear-gradient(90deg, #00c853, #00e676); color: #000; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
 
         /* TICKER */
         .live-ticker { background: #080b12; padding: 12px 5%; display: flex; gap: 15px; overflow-x: auto; border-bottom: 1px solid var(--border); }
@@ -38,7 +44,7 @@
         /* CONTAINER */
         .container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 20px 5%; max-width: 1400px; margin: auto; }
         .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
         /* SCOREBOARD & STREAM */
         .scoreboard { display: flex; justify-content: space-around; align-items: center; background: linear-gradient(135deg, #162238, #0f172a); padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: center; }
@@ -63,13 +69,18 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* STATS, LINEUPS & COMPARISON */
+        /* STATS & LINEUPS */
         .stat-row { margin-bottom: 12px; }
         .stat-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
         .stat-bar { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
         .stat-fill { background: var(--primary); height: 100%; }
         .lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px; }
         .player-item { padding: 8px; background: var(--bg-dark); margin-bottom: 6px; border-radius: 6px; display: flex; justify-content: space-between; }
+
+        /* PREDICT & WIN */
+        .predict-box { background: var(--bg-dark); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 15px; }
+        .predict-inputs { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; }
+        .predict-inputs input { width: 60px; padding: 8px; text-align: center; font-size: 16px; font-weight: bold; border-radius: 6px; border: 1px solid var(--primary); background: var(--bg-card); color: white; }
 
         /* NEWS & TRANSFERS */
         .news-item { padding: 12px; background: var(--bg-dark); border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
@@ -83,14 +94,14 @@
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border); }
         th { color: var(--text-muted); }
-        .chat-box { height: 150px; overflow-y: auto; background: #0b0f19; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+        .chat-box { height: 140px; overflow-y: auto; background: #0b0f19; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
         .chat-input { display: flex; gap: 5px; }
         .chat-input input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: white; }
         .chat-input button { background: var(--primary); border: none; padding: 0 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
-        /* ADMIN MODAL */
+        /* MODALS (VIP & ADMIN) */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
-        .modal-box { background: var(--bg-card); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 550px; padding: 25px; max-height: 90vh; overflow-y: auto; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 500px; padding: 25px; max-height: 90vh; overflow-y: auto; }
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 13px; margin-bottom: 5px; color: var(--text-muted); }
         .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: white; font-size: 13px; }
@@ -101,40 +112,20 @@
 </head>
 <body>
 
+    <div class="goal-banner" id="goal-banner">⚽ GOAL ALERT! Ikipe yawe ikunzwe imaze gutsinda igitego!</div>
+
     <header>
         <div class="logo">Sports<span>Hub.rw</span></div>
         <nav>
             <a href="#" class="active">Live Center</a>
+            <a href="#predict-section">Predict & Win</a>
             <a href="#news-section">Amakuru & Transfers</a>
-            <a href="#stats">Stats & Comparison</a>
             <a href="#standings">Shampiyona</a>
         </nav>
-        <div>
-            <button class="btn-vip" onclick="alert('VIP Day Pass: Ishyura 500 RWF kuri MTN MoMo (*182*8*1*XXXXXX#) urebe imipira yose muri HD nta matangazo!')">⭐ VIP Pass (MoMo)</button>
+        <div class="header-actions">
+            <button class="btn-alert" onclick="setFavoriteTeam()">🔔 Favorite Team</button>
+            <button class="btn-vip" id="vip-status-btn" onclick="openModal('vip-modal')">⭐ VIP Pass (MoMo)</button>
             <button class="btn-admin" onclick="openAdmin()">⚙️ Admin</button>
         </div>
     </header>
 
-    <!-- LIVE MATCH SWITCHER -->
-    <div class="live-ticker">
-        <div class="match-pill active-match" onclick="selectMatch('APR FC', 'Rayon Sports', '2 - 1', 'LIVE 67\'', 'Kigali Pelé Stadium', this)">
-            <div class="live-dot">● LIVE 67' - Rwanda Premier League</div>
-            <div><strong id="ticker-apr">APR FC 2 - 1 Rayon Sports</strong></div>
-        </div>
-        <div class="match-pill" onclick="selectMatch('Arsenal', 'Man City', '1 - 1', 'LIVE 42\'', 'Emirates Stadium', this)">
-            <div class="live-dot">● LIVE 42' - Premier League</div>
-            <div><strong>Arsenal 1 - 1 Man City</strong></div>
-        </div>
-        <div class="match-pill" onclick="selectMatch('Real Madrid', 'Bayern Munich', '0 - 0', '21:00', 'Santiago Bernabéu', this)">
-            <div style="color: var(--text-muted); font-size: 11px;">21:00 - Champions League</div>
-            <div>Real Madrid vs Bayern Munich</div>
-        </div>
-    </div>
-
-    <div class="container">
-        <!-- LEFT COLUMN -->
-        <div>
-            <!-- MATCH CENTER -->
-            <div class="card">
-                <div class="scoreboard">
-                    <div>
