@@ -3,380 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SportsHub.rw | Live Match Center, Stats & Amakuru ya Siporo</title>
+    <title>SportsHub.rw | Live Match Center, Stats & Amakuru</title>
     <style>
         :root {
             --bg-dark: #0b0f19;
             --bg-card: #131a2a;
             --bg-hover: #1c253b;
-            --primary: #00e676; /* Icyatsi cy'ikibuga */
-            --accent: #ffab00;  /* Umuhondo wa VIP/Alerts */
-            --danger: #ff3d00;  /* Live badge */
+            --primary: #00e676;
+            --accent: #ffab00;
+            --danger: #ff3d00;
             --text-main: #ffffff;
             --text-muted: #94a3b8;
             --border: #1e293b;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.5; }
+        
         /* HEADER */
-        header {
-            background-color: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+        header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 800; }
+        .logo span { color: var(--primary); }
+        nav a { color: var(--text-muted); text-decoration: none; margin: 0 12px; font-weight: 600; font-size: 14px; transition: 0.3s; }
+        nav a:hover, nav a.active { color: var(--primary); }
+        .btn-vip { background: linear-gradient(45deg, #ff8f00, #ffca28); color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .btn-admin { background: var(--bg-hover); color: white; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-left: 8px; }
 
-        .logo {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
+        /* TICKER */
+        .live-ticker { background: #080b12; padding: 12px 5%; display: flex; gap: 15px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+        .match-pill { background: var(--bg-card); border: 1px solid var(--border); padding: 10px 15px; border-radius: 8px; min-width: 220px; font-size: 13px; cursor: pointer; transition: 0.2s; }
+        .match-pill:hover { border-color: var(--primary); }
+        .match-pill.active-match { border: 2px solid var(--primary); background: #162238; }
+        .live-dot { color: var(--danger); font-weight: bold; font-size: 11px; }
 
-        .logo span {
-            color: var(--primary);
-        }
+        /* CONTAINER */
+        .container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 20px 5%; max-width: 1400px; margin: auto; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 15px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
-        nav a {
-            color: var(--text-muted);
-            text-decoration: none;
-            margin: 0 15px;
-            font-weight: 600;
-            font-size: 14px;
-            transition: 0.3s;
-        }
-
-        nav a:hover, nav a.active {
-            color: var(--primary);
-        }
-
-        .header-btns {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn-vip {
-            background: linear-gradient(45deg, #ff8f00, #ffca28);
-            color: #000;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .btn-admin {
-            background: var(--bg-hover);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 8px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        /* LIVE TICKER */
-        .live-ticker {
-            background-color: #080b12;
-            padding: 10px 5%;
-            display: flex;
-            gap: 15px;
-            overflow-x: auto;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .match-pill {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 8px 15px;
-            border-radius: 8px;
-            min-width: 210px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .match-pill.active-match {
-            border-color: var(--primary);
-        }
-
-        .live-dot {
-            color: var(--danger);
-            font-weight: bold;
-            font-size: 11px;
-            animation: blink 1.5s infinite;
-        }
-
-        @keyframes blink {
-            50% { opacity: 0.4; }
-        }
-
-        /* MAIN LAYOUT */
-        .container {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-            padding: 20px 5%;
-            max-width: 1400px;
-            margin: auto;
-        }
-
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        /* MATCH HEADER & STREAM */
-        .scoreboard {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            background: linear-gradient(135deg, #162238, #0f172a);
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        .team h3 { font-size: 18px; margin-top: 5px; }
+        /* SCOREBOARD & STREAM */
+        .scoreboard { display: flex; justify-content: space-around; align-items: center; background: linear-gradient(135deg, #162238, #0f172a); padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: center; }
         .score { font-size: 36px; font-weight: 800; color: var(--primary); }
         .match-time { background: var(--danger); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .server-bar { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .server-btn { background: var(--bg-hover); color: white; border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .server-btn.active { background: var(--primary); color: #000; }
+        .video-screen { background: #000; height: 280px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #334155; text-align: center; padding: 20px; }
 
-        .server-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
+        /* 2D PITCH */
+        .pitch-container { background: #1b5e20; border: 2px solid #fff; height: 180px; border-radius: 8px; position: relative; margin-top: 10px; display: flex; justify-content: center; align-items: center; }
+        .pitch-line { position: absolute; width: 2px; height: 100%; background: rgba(255,255,255,0.4); left: 50%; }
+        .pitch-circle { width: 60px; height: 60px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; }
+        .attack-indicator { background: rgba(0,0,0,0.8); padding: 8px 16px; border-radius: 20px; color: var(--primary); font-weight: bold; font-size: 13px; z-index: 2; }
 
-        .server-btn {
-            background: var(--bg-hover);
-            color: white;
-            border: 1px solid var(--border);
-            padding: 8px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
+        /* TABS */
+        .tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab { padding: 8px 14px; background: var(--bg-hover); border-radius: 6px; font-size: 13px; cursor: pointer; border: none; color: white; }
+        .tab.active { background: var(--primary); color: #000; font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        .server-btn.active {
-            background: var(--primary);
-            color: #000;
-        }
+        /* STATS & LINEUPS */
+        .stat-row { margin-bottom: 12px; }
+        .stat-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+        .stat-bar { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
+        .stat-fill { background: var(--primary); height: 100%; }
+        .lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px; }
+        .player-item { padding: 6px; background: var(--bg-dark); margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; }
 
-        .video-screen {
-            background: #000;
-            height: 320px;
-            border-radius: 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border: 1px solid #334155;
-            position: relative;
-        }
-
-        /* 2D PITCH TRACKER */
-        .pitch-container {
-            background: #1b5e20;
-            border: 2px solid #fff;
-            height: 200px;
-            border-radius: 8px;
-            position: relative;
-            margin-top: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        .pitch-line {
-            position: absolute;
-            width: 2px;
-            height: 100%;
-            background: rgba(255,255,255,0.5);
-            left: 50%;
-        }
-
-        .pitch-circle {
-            width: 70px;
-            height: 70px;
-            border: 2px solid rgba(255,255,255,0.5);
-            border-radius: 50%;
-        }
-
-        .attack-indicator {
-            background: rgba(0, 0, 0, 0.75);
-            padding: 8px 16px;
-            border-radius: 20px;
-            color: var(--primary);
-            font-weight: bold;
-            font-size: 13px;
-            z-index: 2;
-        }
-
-        /* TABS (Stats, Lineups, H2H) */
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .tab {
-            padding: 8px 16px;
-            background: var(--bg-hover);
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .tab.active {
-            background: var(--primary);
-            color: #000;
-            font-weight: bold;
-        }
-
-        .stat-row {
-            margin-bottom: 12px;
-        }
-
-        .stat-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 4px;
-        }
-
-        .stat-bar {
-            height: 8px;
-            background: #334155;
-            border-radius: 4px;
-            overflow: hidden;
-            display: flex;
-        }
-
-        .stat-fill {
-            background: var(--primary);
-            height: 100%;
-        }
-
-        /* SIDEBAR ELEMENTS */
-        .poll-option {
-            background: var(--bg-hover);
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .poll-option:hover { border: 1px solid var(--primary); }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        th, td {
-            padding: 8px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
+        /* SIDEBAR */
+        .poll-option { background: var(--bg-hover); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; cursor: pointer; font-size: 13px; border: 1px solid transparent; }
+        .poll-option:hover { border-color: var(--primary); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border); }
         th { color: var(--text-muted); }
+        .chat-box { height: 150px; overflow-y: auto; background: #0b0f19; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+        .chat-input { display: flex; gap: 5px; }
+        .chat-input input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: white; }
+        .chat-input button { background: var(--primary); border: none; padding: 0 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
-        .chat-box {
-            height: 150px;
-            overflow-y: auto;
-            background: #0b0f19;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            margin-bottom: 10px;
-        }
-
-        .chat-input {
-            display: flex;
-            gap: 5px;
-        }
-
-        .chat-input input {
-            flex: 1;
-            padding: 8px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--bg-dark);
-            color: white;
-        }
-
-        .chat-input button {
-            background: var(--primary);
-            border: none;
-            padding: 0 15px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        @media (max-width: 900px) {
-            .container { grid-template-columns: 1fr; }
-            nav { display: none; }
-        }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } nav { display: none; } }
     </style>
 </head>
 <body>
 
-    <!-- HEADER -->
     <header>
         <div class="logo">Sports<span>Hub.rw</span></div>
         <nav>
             <a href="#" class="active">Live Center</a>
-            <a href="#">Amakuru</a>
-            <a href="#">Shampiyona & Stats</a>
-            <a href="#">Transfers</a>
-            <a href="#">Predict & Win</a>
+            <a href="#standings">Shampiyona</a>
+            <a href="#stats">Stats & H2H</a>
+            <a href="#chat">Fan Zone</a>
         </nav>
-        <div class="header-btns">
-            <button class="btn-vip">⭐ VIP Pass (MoMo)</button>
-            <button class="btn-admin">Admin</button>
+        <div>
+            <button class="btn-vip" onclick="alert('VIP Day Pass: Ishyura 500 RWF kuri MTN MoMo (*182*8*1*XXXXXX#) urebe imipira yose muri HD nta matangazo!')">⭐ VIP Pass (MoMo)</button>
+            <button class="btn-admin" onclick="alert('Admin Panel iri gutegurwa mu cyiciro cya 3!')">Admin</button>
         </div>
     </header>
 
-    <!-- LIVE TICKER -->
+    <!-- LIVE MATCH SWITCHER -->
     <div class="live-ticker">
-        <div class="match-pill active-match">
+        <div class="match-pill active-match" onclick="selectMatch('APR FC', 'Rayon Sports', '2 - 1', 'LIVE 67\'', 'Kigali Pelé Stadium', this)">
             <div class="live-dot">● LIVE 67' - Rwanda Premier League</div>
             <div><strong>APR FC 2 - 1 Rayon Sports</strong></div>
+        </div>
+        <div class="match-pill" onclick="selectMatch('Arsenal', 'Man City', '1 - 1', 'LIVE 42\'', 'Emirates Stadium', this)">
+            <div class="live-dot">● LIVE 42' - Premier League</div>
+            <div><strong>Arsenal 1 - 1 Man City</strong></div>
+        </div>
+        <div class="match-pill" onclick="selectMatch('Real Madrid', 'Bayern Munich', '0 - 0', '21:00', 'Santiago Bernabéu', this)">
+            <div style="color: var(--text-muted); font-size: 11px;">21:00 - Champions League</div>
+            <div>Real Madrid vs Bayern Munich</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- LEFT COLUMN -->
+        <div>
+            <div class="card">
+                <div class="scoreboard">
+                    <div>
+                        <div style="font-size: 32px;">🛡️</div>
+                        <h3 id="team1-name">APR FC</h3>
+                    </div>
+                    <div>
+                        <span class="match-time" id="match-status">LIVE 67'</span>
+                        <div class="score" id="match-score">2 - 1</div>
+                        <div style="font-size: 12px; color: var(--text-muted);" id="match-stadium">Kigali Pelé Stadium</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 32px;">🔵</div>
+                        <h3 id="team2-name">Rayon Sports</h3>
+                    </div>
+                </div>
+
+                <!-- SERVER SWITCHER -->
+                <div class="server-bar">
+                    <button class="server-btn active" onclick="switchServer('Server 1 (HD Video)', this)">📺 Server 1 (HD)</button>
+                    <button class="server-btn" onclick="switchServer('Server 2 (SD - Data nke)', this)">📺 Server 2 (SD)</button>
+                    <button class="server-btn" onclick="switchServer('📻 Audio Commentary (B&B FM / Radio 10)', this)">📻 Audio Only (Radiyo)</button>
+                </div>
+
+                <div class="video-screen" id="stream-box">
+                    <div style="font-size: 45px; margin-bottom: 10px;">▶️</div>
+                    <p style="font-weight: bold; font-size: 16px;" id="stream-title">Uri kureba: Server 1 (HD Video)</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Kanda kuri Server 2 cyangwa Audio niba internet iri kugenda gahoro</p>
+                </div>
+
